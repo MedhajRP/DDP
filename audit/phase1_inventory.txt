@@ -1,0 +1,135 @@
+Phase-1 inventory (phase1_inventory.py; reads stored files only, no model is fitted)
+================================================================================================
+1. Phase-1 commits on branch main (oldest first)
+   bd188d92d06c066609600e897b182a539d577fbe  2026-10-13 00:15  first upload; its robustbo/ code produced the stored Study A and Study B results
+   4814dca63cd5dc0e4a50fb119bc061a8c4f1efd0  2026-10-21 13:31  LEGACY reference code (old VI-t stopping rule); same robustbo/ as bd188d9
+   48d12de979cc4d89c2ff17c7b9c8bf86b5e47df7  2026-10-25 00:25  CORRECTED code (VI-t stopping rule fixed, ELBO traces, opt_log); .pyc removed
+   1334bb43a47cb235924671ac948b8e1d3f59d824  2026-10-25 00:30  adds the clean-checkout audit of 48d12de only (no code change)
+   3e64e8c910f663b28839ba2ddce4429abffcf585  2026-10-30 22:39  reconciliation: release table, reliability flags, 34 extra VI-t reruns (no model code change)
+   13c25c5c95bd1c50b78009cb7b5a2f48b303ee8a  2026-10-30 22:50  adds the clean-checkout audit of 3e64e8c only (no code change)
+   f22ac0b57590b9ddff496b527b1418ef14d2fe79  2026-11-15 16:08  sign test added, deterministic PDFs, hand-edited text outputs fixed (no model code change)
+   commits that change robustbo/ (the model code): bd188d9, 4814dca, 48d12de
+   -> the model code of every later commit is the same as in 48d12de; only scripts,
+      documentation and audit files changed after that.
+   Note: the README section 'Revision (review of 31 October)' refers to an audit of commit
+   118736c. That commit was made locally, audited, and then replaced by f22ac0b before
+   pushing, so 118736c is not on main. Its code is the same as f22ac0b (only README.md and
+   audit/ differ), but it cannot be checked out from GitHub. The audit of the final
+   pushed commit (audit/clean_<commit>/) replaces it as the evidence.
+
+2. Study B runs by code-version status (results/run_status_studyB.csv)
+   stored runs: 2520 (expected 2 problems x 7 noises x 3 models x 3 incumbents x 20 seeds = 2520)
+   GP         same under both versions           840
+   Laplace-t  same under both versions           840
+   VI-t       legacy + corrected (changed)         4
+   VI-t       legacy + corrected (equal)         190
+   VI-t       legacy only                        646
+   VI-t: 840 runs = 194 with a corrected-code value + 646 legacy only
+   changed by the correction: 4 runs, max |final regret change| 3.9e-03
+      branin/gaussian/VI-t/mu_global/seed 0: 0.251791 -> 0.248896
+      branin/gaussian/VI-t/mu_obs/seed 0: 0.201894 -> 0.205843
+      branin/sym10/VI-t/mu_obs/seed 0: 0.204268 -> 0.204979
+      branin/sym10/VI-t/mu_obs/seed 5: 0.032112 -> 0.032170
+   Legacy-only VI-t runs per cell (number of seeds out of 20 that have only the legacy value):
+      branin  down10     mu_global   17  (seeds 3-19)
+      branin  down10     mu_obs      17  (seeds 3-19)
+      branin  down10     y_best      17  (seeds 3-19)
+      branin  down20     mu_global   17  (seeds 3-19)
+      branin  down20     mu_obs      17  (seeds 3-19)
+      branin  down20     y_best      17  (seeds 3-19)
+      branin  gaussian   mu_global   17  (seeds 3-19)
+      branin  gaussian   mu_obs      17  (seeds 3-19)
+      branin  gaussian   y_best      17  (seeds 3-19)
+      branin  student_t  mu_global   17  (seeds 3-19)
+      branin  student_t  mu_obs      17  (seeds 3-19)
+      branin  student_t  y_best      17  (seeds 3-19)
+      branin  sym05      mu_global   17  (seeds 3-19)
+      branin  sym05      mu_obs      17  (seeds 3-19)
+      branin  sym05      y_best      17  (seeds 3-19)
+      branin  sym10      mu_global   17  (seeds 3-19)
+      branin  sym20      mu_global   17  (seeds 3-19)
+      branin  sym20      mu_obs      17  (seeds 3-19)
+      branin  sym20      y_best      17  (seeds 3-19)
+      camel   down10     mu_global   17  (seeds 3-19)
+      camel   down10     mu_obs      17  (seeds 3-19)
+      camel   down10     y_best      17  (seeds 3-19)
+      camel   down20     mu_global   17  (seeds 3-19)
+      camel   down20     mu_obs      17  (seeds 3-19)
+      camel   down20     y_best      17  (seeds 3-19)
+      camel   gaussian   mu_global   17  (seeds 3-19)
+      camel   gaussian   mu_obs      17  (seeds 3-19)
+      camel   gaussian   y_best      17  (seeds 3-19)
+      camel   student_t  mu_global   17  (seeds 3-19)
+      camel   student_t  mu_obs      17  (seeds 3-19)
+      camel   student_t  y_best      17  (seeds 3-19)
+      camel   sym05      mu_global   17  (seeds 3-19)
+      camel   sym05      mu_obs      17  (seeds 3-19)
+      camel   sym05      y_best      17  (seeds 3-19)
+      camel   sym10      mu_global   17  (seeds 3-19)
+      camel   sym20      mu_global   17  (seeds 3-19)
+      camel   sym20      mu_obs      17  (seeds 3-19)
+      camel   sym20      y_best      17  (seeds 3-19)
+   VI-t cells with all 20 seeds corrected: branin/sym10/mu_obs, branin/sym10/y_best, camel/sym10/mu_obs, camel/sym10/y_best
+
+3. Failures, fallbacks and flags (nothing is removed from any table or test)
+   Study A fits stored: 1440 (expected 2 x 8 noises x 30 seeds x 3 models = 1440); rows with a missing value: 0
+   Study B runs that raised an exception: 0 of 2520 (run_bo.py records a 'failed' column when this happens; bo_final.csv has none)
+   Study B runs with a Laplace-t covariance fallback: 1 (total fallback fits: 1)
+   Study A Laplace-t fits with min eig(B) < 1e-2: 59 of 480; < 1e-4: 9
+   Study A reliability flags (fits; a fit counts once, with its worst flag):
+      GP         caution       3
+      GP         unreliable    5
+      Laplace-t  caution      45
+      Laplace-t  unreliable   35
+      VI-t       caution       2
+      VI-t       unreliable   13
+   Study B reliability flags (runs):
+      Laplace-t  unreliable    1
+      VI-t       caution       5
+   Study B Laplace-t runs NOT screened with the Hessian rule: 840 (min eig(B) was not recorded during Study B; screening needs a re-run, which is on hold)
+   All flagged runs stay in every table, test and figure. The flags are reported next to
+   the results; they are not used to drop runs.
+
+4. Where a robust surrogate is worse than the GP (same incumbent, 84 contrasts, legacy values)
+   median favours GP: 16; robust loses in >= half the seeds: 22; higher 90th-percentile regret: 21; higher worst-seed regret: 23; at least one of these: 40
+   problem noise      robust     incumbent  med d     loss  q90 robust/GP     max robust/GP
+   branin  down10     Laplace-t  y_best     -0.0323  0.45   0.440/ 0.366    0.615/ 2.134
+   branin  down10     VI-t       y_best     +0.0072  0.55   0.367/ 0.366    1.137/ 2.134
+   branin  down20     VI-t       y_best     -0.0345  0.40   1.324/ 1.035    1.600/ 1.784
+   branin  gaussian   VI-t       mu_global  -0.0043  0.35   0.208/ 0.149    0.252/ 0.243
+   branin  gaussian   VI-t       mu_obs     -0.0073  0.40   0.179/ 0.133    0.203/ 0.262
+   branin  gaussian   Laplace-t  y_best     +0.0036  0.55   0.047/ 0.039    0.086/ 0.117
+   branin  gaussian   VI-t       y_best     +0.0001  0.50   0.066/ 0.039    0.146/ 0.117
+   branin  student_t  VI-t       mu_global  -0.0014  0.50   0.614/ 0.874    1.548/ 8.690
+   branin  student_t  Laplace-t  mu_obs     -0.0027  0.50   0.396/ 0.162    1.551/ 1.628
+   branin  student_t  VI-t       mu_obs     -0.0042  0.45   0.249/ 0.162    1.551/ 1.628
+   branin  sym05      Laplace-t  mu_global  +0.0338  0.55   0.206/ 0.303    0.260/ 0.881
+   branin  sym10      VI-t       mu_global  -0.0228  0.50   0.247/ 0.964    2.169/ 2.144
+   branin  sym10      Laplace-t  mu_obs     -0.0462  0.25   0.296/ 1.040    2.338/ 2.094
+   branin  sym20      VI-t       mu_global  -0.0150  0.40   1.213/ 1.633    2.133/ 2.096
+   branin  sym20      VI-t       y_best     -0.0059  0.50   0.480/ 1.549    1.548/ 1.761
+   camel   down10     VI-t       mu_obs     -0.0262  0.40   0.916/ 3.228   10.925/ 3.311
+   camel   down10     Laplace-t  y_best     -0.7599  0.15   1.715/ 2.765    3.302/ 3.076
+   camel   down10     VI-t       y_best     -0.6970  0.15   1.149/ 2.765    3.829/ 3.076
+   camel   down20     VI-t       mu_global  -0.3846  0.40   3.255/ 2.558    4.819/ 3.462
+   camel   down20     Laplace-t  mu_obs     +0.0454  0.55   2.972/ 3.223    6.783/ 3.408
+   camel   down20     Laplace-t  y_best     +0.0992  0.60   3.206/ 3.344    3.949/ 5.134
+   camel   gaussian   Laplace-t  mu_global  +0.0343  0.65   0.281/ 0.149    0.563/ 0.317
+   camel   gaussian   VI-t       mu_global  -0.0092  0.45   0.204/ 0.149    0.442/ 0.317
+   camel   gaussian   Laplace-t  mu_obs     -0.0064  0.45   0.268/ 0.121    0.502/ 0.141
+   camel   gaussian   VI-t       mu_obs     +0.0141  0.55   0.186/ 0.121    0.385/ 0.141
+   camel   gaussian   Laplace-t  y_best     +0.0268  0.60   0.234/ 0.115    0.392/ 0.437
+   camel   gaussian   VI-t       y_best     +0.0027  0.60   0.138/ 0.115    0.290/ 0.437
+   camel   student_t  VI-t       mu_global  -0.0024  0.50   0.358/ 0.902    1.594/ 3.031
+   camel   student_t  Laplace-t  y_best     +0.0053  0.50   0.419/ 0.997    3.187/ 1.689
+   camel   sym05      Laplace-t  mu_global  -0.0051  0.50   1.110/ 1.215    5.347/ 2.202
+   camel   sym05      Laplace-t  mu_obs     +0.0268  0.60   0.418/ 0.792    0.964/ 0.979
+   camel   sym05      VI-t       mu_obs     +0.0041  0.60   0.215/ 0.792    0.986/ 0.979
+   camel   sym05      Laplace-t  y_best     +0.0926  0.70   0.855/ 1.047    3.964/ 1.705
+   camel   sym10      Laplace-t  mu_global  +0.0486  0.65   3.024/ 2.007    3.494/ 6.271
+   camel   sym10      Laplace-t  y_best     -0.0707  0.45   2.963/ 1.303    4.098/ 3.121
+   camel   sym10      VI-t       y_best     -0.2137  0.25   2.448/ 1.303    3.378/ 3.121
+   camel   sym20      Laplace-t  mu_global  -0.3278  0.40   1.354/ 1.901    3.449/ 2.696
+   camel   sym20      Laplace-t  mu_obs     -0.2328  0.25   2.183/ 2.054    3.267/ 3.335
+   camel   sym20      VI-t       mu_obs     -0.1259  0.30   3.105/ 2.054    3.336/ 3.335
+   camel   sym20      Laplace-t  y_best     +0.1196  0.60   2.597/ 3.149    6.493/ 3.428

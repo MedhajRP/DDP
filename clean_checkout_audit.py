@@ -58,7 +58,9 @@ DERIVED = [("paired_regression.py", ["results/regression_paired_tests.csv"]),
                                 "results/bo_contrasts_summary.txt", "figures/bo_contrast_distribution.pdf"]),
            ("calibration_check.py", ["results/calibration_check.csv", "results/calibration_check_summary.txt"]),
            ("verify_gp.py", ["results/verify_gp.txt", "figures/verify_gp.pdf"]),
-           ("posterior_checks.py --figure-only", ["figures/vi_elbo_traces.pdf"])]
+           ("posterior_checks.py --figure-only", ["figures/vi_elbo_traces.pdf"]),
+           ("phase1_inventory.py", ["results/run_status_studyB.csv", "audit/phase1_inventory.txt"]),
+           ("phase2_power.py", ["results/phase2_power.txt"])]
 TIMING = {"fit_time", "wall"}            # wall-clock columns, not reproducible by definition
 report, commands = [], []
 

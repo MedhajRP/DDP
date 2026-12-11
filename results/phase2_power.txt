@@ -1,0 +1,44 @@
+Phase-2 sample size: exact two-sided sign test, alpha = 0.05/4 = 0.0125 (Holm, first step)
+p1 = probability that the robust policy has the lower final regret on a non-tied seed
+ties = expected fraction of seeds with d_s = 0 (dropped from the test)
+Power does not use any Phase-1 regret value.
+
+Power, ties = 0.00
+   n   p1=0.60  p1=0.65  p1=0.70  p1=0.75  p1=0.80
+  20     0.051     0.118     0.238     0.415     0.630 
+  40     0.071     0.205     0.441     0.715     0.912 
+  60     0.117     0.347     0.669     0.908     0.989 
+  80     0.213     0.551     0.863     0.983     0.999 
+ 100     0.307     0.702     0.947     0.997     1.000 
+ 120     0.323     0.750     0.969     0.999     1.000 
+
+Power, ties = 0.05
+   n   p1=0.60  p1=0.65  p1=0.70  p1=0.75  p1=0.80
+  20     0.034     0.082     0.173     0.319     0.516 
+  40     0.073     0.205     0.432     0.700     0.900 
+  60     0.134     0.370     0.683     0.909     0.989 
+  80     0.193     0.513     0.834     0.976     0.999 
+ 100     0.260     0.642     0.922     0.994     1.000 
+ 120     0.328     0.745     0.965     0.999     1.000 
+
+Power, ties = 0.10
+   n   p1=0.60  p1=0.65  p1=0.70  p1=0.75  p1=0.80
+  20     0.027     0.065     0.140     0.266     0.448 
+  40     0.070     0.194     0.409     0.672     0.881 
+  60     0.118     0.333     0.638     0.882     0.982 
+  80     0.176     0.477     0.803     0.966     0.998 
+ 100     0.243     0.611     0.903     0.992     1.000 
+ 120     0.308     0.717     0.955     0.998     1.000 
+
+Smallest n with power >= 0.80 (and >= 0.90) at alpha = 0.0125, ties = 0 / 0.10:
+   p1 = 0.60: n80 = 279 / 317,   n90 = 354 / None
+   p1 = 0.65: n80 = 123 / 142,   n90 = 159 / 178
+   p1 = 0.70: n80 = 70 / 80,   n90 = 89 / 100
+   p1 = 0.75: n80 = 44 / 50,   n90 = 56 / 63
+   p1 = 0.80: n80 = 31 / 35,   n90 = 36 / 43
+
+Chosen design: p1 = 0.70 is the smallest effect of interest (the robust policy wins 7 of
+10 seeds). It is fixed before any Phase-2 run and is lower than the exploratory Phase-1 win
+rates (0.75-0.80), which are selected and post hoc and therefore likely too optimistic.
+   power at n = 80, p1 = 0.70: ties 0 -> 0.863, ties 0.10 -> 0.803
+   power at n = 80, p1 = 0.65: ties 0 -> 0.551  (smaller effect, for reference)
