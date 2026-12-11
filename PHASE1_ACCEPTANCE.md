@@ -2,7 +2,7 @@
 
 This file answers the Phase-1 acceptance queries. Everything here is built from the stored results, the Git history and `phase1_inventory.py`, which only reads stored files and writes `results/run_status_studyB.csv` and `audit/phase1_inventory.txt`.
 
-This package is commit 38d6e59c4097cf18877cca8247dc482b8585620b (short 38d6e59). Its clean-checkout audit is in `audit/clean_38d6e59/` and was committed separately right after it, as with the earlier audits.
+This package is commit a0d31ed25b51cd14883ab49fea4cae03f773e025 (short a0d31ed). Its clean-checkout audit is in `audit/clean_a0d31ed/` and was committed separately right after it, as with the earlier audits.
 
 Note: all clean-checkout runs mentioned here were run by me on my own laptop. They are my execution evidence, not an independent replication. Section 2 gives the commands so that the check can be repeated on another machine.
 
@@ -20,7 +20,7 @@ Note: all clean-checkout runs mentioned here were run by me on my own laptop. Th
 | 3e64e8c | 30 Oct | reconciliation: release table, reliability flags, 34 extra VI-t reruns |
 | 13c25c5 | 30 Oct | adds the clean-checkout audit of 3e64e8c only |
 | f22ac0b | 15 Nov | sign test added, PDFs made deterministic, hand-edited text outputs fixed |
-| 38d6e59 | 11 Dec | this package: this file, the Phase-2 protocol, the inventory, power and analysis scripts, requirements.txt |
+| a0d31ed | 11 Dec | this package: this file, the Phase-2 protocol, the inventory, power and analysis scripts, requirements.txt |
 
 The model code (`robustbo/`) was changed only in bd188d9, 4814dca and 48d12de. All later commits change only scripts, documentation and audit files, so the model code of every later commit is the same as the corrected code of 48d12de. The full hashes are in `audit/phase1_inventory.txt`.
 
@@ -57,7 +57,7 @@ So 194 of the 840 VI-t runs have a corrected-code value and 646 have only the le
 
 After committing this package I ran
 
-    py clean_checkout_audit.py --commit 38d6e59
+    py clean_checkout_audit.py --commit a0d31ed
 
 The script clones the repository into a new folder, checks out the commit, and then, using only the code of that commit:
 
@@ -67,10 +67,10 @@ The script clones the repository into a new folder, checks out the commit, and t
 4. re-runs 12 Study A fits and 6 Study B runs (GP, Laplace-t and VI-t, including the one run with a Laplace-t covariance fallback) and compares 1,008 stored values with the new values;
 5. re-runs every derived-output script and compares each output with the committed file.
 
-The report is in `audit/clean_38d6e59/clean_run_report.txt`. Result (exit code 0):
+The report is in `audit/clean_a0d31ed/clean_run_report.txt`. Result (exit code 0):
 
-- Checkout: HEAD of the clone is 38d6e59 and `git status` was clean.
-- Files: all 107 tracked files are equal to the commit in Git's normalised comparison. 9 are byte-equal; the other 98 differ only by CRLF line endings (see 2.3 a).
+- Checkout: HEAD of the clone is a0d31ed and `git status` was clean.
+- Files: all 113 tracked files are equal to the commit in Git's normalised comparison. 9 are byte-equal; the other 104 differ only by CRLF line endings (see 2.3 a).
 - Tests: 22 passed.
 - Re-executed runs: 1,008 stored values compared, 988 bit-identical. The 20 others are all in the one VI-t run changed by the stopping-rule correction (max difference 7.1e-4, see 2.3 c). This is the same result as for 48d12de.
 - Derived outputs: all 23 regenerated outputs, including the 7 PDFs, are byte-equal to the checked-out files. `git status` was clean after regeneration.
@@ -81,7 +81,7 @@ On any computer with Git and Python 3.12:
 
     git clone https://github.com/MedhajRP/DDP DDP_check
     cd DDP_check
-    git checkout 38d6e59
+    git checkout a0d31ed
     python -m venv .venv
     .venv\Scripts\activate          (Linux / macOS: source .venv/bin/activate)
     python -m pip install -r requirements.txt
