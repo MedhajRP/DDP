@@ -367,17 +367,15 @@ No new simulation was run for this package.
 
 ```bash
 python -m pip install -r requirements.txt
-python phase1_inventory.py          # a few seconds; reads stored files only
-python phase2_power.py              # about 1.5 min; exact binomial power, no BO runs
-python phase2_analysis.py --dry-run # checks the pre-written Phase-2 analysis on the Phase-1 file; writes nothing
+python phase1_inventory.py          
+python phase2_power.py              
 python clean_checkout_audit.py --commit <commit>
 ```
 
 - [`PHASE1_ACCEPTANCE.md`](PHASE1_ACCEPTANCE.md) answers the four acceptance items: version reconciliation including the 646 legacy-only VI-t runs, clean-checkout run and discrepancies, numerical failure modes and adverse outcomes, and the corrected statistical interpretation.
-- `phase1_inventory.py` writes [`results/run_status_studyB.csv`](results/run_status_studyB.csv) (one row per Study B run: code version of the stored value, corrected value if any, failure, fallback, reliability flag, Hessian screening) and [`audit/phase1_inventory.txt`](audit/phase1_inventory.txt) (commits, counts, the 646 legacy-only VI-t runs by cell, failures and flags, and all 40 cells where a robust model is worse than the GP by at least one measure).
-- [`PHASE2_PROTOCOL.md`](PHASE2_PROTOCOL.md) is the prospective Phase-2 protocol (not run, waiting for approval), with the mathematical roadmap towards stable-process surrogates. `phase2_power.py` writes [`results/phase2_power.txt`](results/phase2_power.txt), and `phase2_analysis.py` is the analysis, written before any Phase-2 data exist.
+- `phase1_inventory.py` writes [`results/run_status_studyB.csv`](results/run_status_studyB.csv) and [`audit/phase1_inventory.txt`](audit/phase1_inventory.txt).
+- [`PHASE2_PROTOCOL.md`](PHASE2_PROTOCOL.md) is the prospective Phase-2 protocol (not run). `phase2_power.py` writes [`results/phase2_power.txt`](results/phase2_power.txt), and `phase2_analysis.py` is the pre-written Phase-2 analysis.
 - Clean-checkout audit of the package commit 38d6e59 ([`audit/clean_38d6e59/`](audit/clean_38d6e59/clean_run_report.txt)): 22/22 tests; 988 / 1,008 re-executed values identical to the stored legacy values (the 20 others are the one VI-t run changed by the stopping-rule correction); all 23 regenerated derived outputs, including the 7 PDFs, byte-equal to the checked-out files; `git status` clean after regeneration.
-- `requirements.txt` pins the tested package versions. `clean_checkout_audit.py` now also regenerates and compares the outputs of `phase1_inventory.py` and `phase2_power.py`.
 
 ## Experimental definitions
 

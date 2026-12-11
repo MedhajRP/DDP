@@ -11,7 +11,7 @@ Phase-1 inventory (phase1_inventory.py; reads stored files only, no model is fit
    commits that change robustbo/ (the model code): bd188d9, 4814dca, 48d12de
    -> the model code of every later commit is the same as in 48d12de; only scripts,
       documentation and audit files changed after that.
-   Note: the README section 'Revision (review of 31 October)' refers to an audit of commit
+   Note: the README section 'Revision' refers to an audit of commit
    118736c. That commit was made locally, audited, and then replaced by f22ac0b before
    pushing, so 118736c is not on main. Its code is the same as f22ac0b (only README.md and
    audit/ differ), but it cannot be checked out from GitHub. The audit of the final

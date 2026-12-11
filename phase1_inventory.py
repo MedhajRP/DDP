@@ -62,7 +62,7 @@ def main():
     log(f"   commits that change robustbo/ (the model code): {', '.join(model_code_changes)}")
     log("   -> the model code of every later commit is the same as in 48d12de; only scripts,")
     log("      documentation and audit files changed after that.")
-    log("   Note: the README section 'Revision (review of 31 October)' refers to an audit of commit")
+    log("   Note: the README section 'Revision' refers to an audit of commit")
     log("   118736c. That commit was made locally, audited, and then replaced by f22ac0b before")
     log("   pushing, so 118736c is not on main. Its code is the same as f22ac0b (only README.md and")
     log("   audit/ differ), but it cannot be checked out from GitHub. The audit of the final")

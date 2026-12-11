@@ -1,7 +1,7 @@
 """Pre-written analysis for the Phase-2 confirmatory experiment (PHASE2_PROTOCOL.md).
 
 This script is committed BEFORE any Phase-2 run, so the analysis cannot be changed after the
-results are seen. It does exactly what sections 4-7 of the protocol say:
+results are seen. It does exactly what sections 4-6 of the protocol say:
 
   primary   : 4 exact two-sided sign tests (VI-t vs GP and Laplace-t vs GP, on Branin and Camel,
               10% symmetric contamination, mu_obs incumbent), Holm over the 4 at alpha = 0.05
@@ -16,7 +16,7 @@ results are seen. It does exactly what sections 4-7 of the protocol say:
 Usage:
   py phase2_analysis.py                       # Phase-2 results: results/bo_final_phase2.csv
   py phase2_analysis.py --dry-run             # checks the code on the Phase-1 file (seeds 0-19);
-                                              # prints only, writes nothing, NOT a Phase-2 result
+                                              # prints only, writes nothing
 """
 import argparse
 import os
