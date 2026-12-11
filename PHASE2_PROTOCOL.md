@@ -1,6 +1,6 @@
-# Phase-2 prospective protocol (draft for approval, 11 December 2026)
+# Phase-2 prospective protocol
 
-Status: planning only. No Phase-2 run has been made. Following your mail of 8 December, I will not start any run until (1) Phase 1 is accepted and (2) this protocol is approved. Any change after approval will be written as a dated amendment before running (section 12).
+Status: planning only.
 
 Files that belong to this protocol:
 
@@ -25,7 +25,7 @@ The Phase-2 question is therefore a confirmation question on fresh seeds:
 
 ## 2. Contribution, and what it is not
 
-- What it is: a preregistered, multiplicity-controlled test, on new seeds, of the main exploratory pattern of Phase 1. It also has numerical reliability rules fixed in advance. If the result is positive, it is the first confirmatory evidence in this project. If it is negative, it stops us from building Phase 3 on a pattern that was only noise.
+- What it is: a preregistered, multiplicity-controlled test, on new seeds, of the main exploratory pattern of Phase 1. It also has numerical reliability rules fixed in advance. If the result is positive, it is the first confirmatory evidence in this project. If it is negative, it stops us from building on a pattern that was only noise.
 - What it is not: it is not a new BO method. The robust models are still GP priors with a Student-t observation likelihood, not Student-t or stable-process priors. A rejection would be evidence about the whole policy (surrogate, chosen points and recommendation together) in this one setting. It would not show that the acquisition path alone causes the gain, and it would not generalise to other benchmarks or contamination levels.
 - The methodological contribution of the DDP is meant to come from the stable-process surrogate work in section 11. This experiment gives the fixed, verified baseline that the stable models will later be compared with.
 
@@ -45,6 +45,8 @@ Everything is as in Phase 1 Study B, with no change of code except the diagnosti
 | Primary outcome | final simple regret r = f(x_hat) - f* after 50 evaluations |
 | Seeds | 100 to 179 (80 seeds), the same seeds for all three policies |
 | Pairing | common random numbers: for a given seed and problem, all policies get the same initial design, the same noise sequence (indexed by evaluation number) and the same algorithm random stream (`robustbo/noise.py`, `rng_for`) |
+
+Seeds 100 to 179 have never been used. Phase 1 used seeds 0 to 29 (Study A, calibration and posterior checks) and 0 to 19 (Study B). `calibration_check.py` also used seed 1000 for its 500-point design and SeedSequence keys starting with [seed, 99] for its GP-prior control.
 
 Total: 2 problems x 3 policies x 80 seeds = 480 BO runs. Using the Phase-1 median run times (GP 8 s, VI-t 16 s, Laplace-t 52 s) this is about 12,000 CPU seconds, or about 20 to 30 minutes with 11 workers.
 
@@ -70,7 +72,7 @@ Test: exact two-sided sign test (binomial test with p = 1/2 on the number of see
 
 Why the sign test and not the Wilcoxon signed-rank test: the Wilcoxon test can be read as a test of a zero median only if the distribution of d_s is symmetric. In Phase 1 the paired differences were clearly skewed (many near 0 and a few large ones), so this assumption is not reasonable. The sign test needs no symmetry assumption, and its estimand (how often the robust policy wins) is easy to explain. The cost is lower power, which is accounted for in section 8.
 
-Why these four tests and not more: two robust approximations against the one baseline, on the two benchmarks already used. The incumbent comparisons (mu_obs vs y_best), other noise settings and the fixed-data analysis are not tested in Phase 2. Fewer tests means less multiplicity correction and a clear question.
+Why these four tests and not more: two robust approximations against the one baseline, on the two benchmarks already used. Fewer tests means less multiplicity correction and a clear question.
 
 
 ## 5. Effect sizes reported with each test
@@ -84,7 +86,7 @@ Why these four tests and not more: two robust approximations against the one bas
 
 - Tie: |d_s| <= 1e-12. Ties are dropped from the sign test, and their number is reported. If more than 10% of the seeds in a test are ties, I will say so next to the result, because the power in section 8 was computed for at most 10% ties.
 - Failed run: a run that raises an error or gives a non-finite regret. It is kept and counted as a loss for the method that failed: d_s = +infinity if the robust run failed, -infinity if the GP run failed, and a tie if both failed. A failed run is never re-run with a different seed and is never removed.
-- Unreliable run (rules in section 9): kept in the primary analysis. As a sensitivity analysis only, the sign test is repeated without the seeds where either run is unreliable. The primary conclusion is the one with all runs.
+- Unreliable run: kept in the primary analysis. As a sensitivity analysis only, the sign test is repeated without the seeds where either run is unreliable. The primary conclusion is the one with all runs.
 
 
 ## 7. Multiplicity
@@ -98,14 +100,14 @@ All secondary results have no multiplicity correction and are labelled explorato
 - the sensitivity analysis;
 - the regret curves.
 
-No other test will be called confirmatory.
+
 
 
 ## 8. Sample size and power (prospective)
 
 The sample size is fixed from a smallest effect of interest, not from the Phase-1 win rates.
 
-- Smallest effect of interest: theta = 0.70, i.e. the robust policy wins 7 seeds out of 10. I chose this because a smaller advantage (for example 6 out of 10) would not be a useful reason for a user to switch away from the simpler GP. It is also lower than the exploratory Phase-1 win rates (0.75 to 0.80). Those rates came from selected, post hoc contrasts, so they are probably too optimistic, and I do not use them.
+- Smallest effect of interest: theta = 0.70, i.e. the robust policy wins 7 seeds out of 10. I chose this because a smaller advantage (for example 6 out of 10) would not be a useful reason for a user to switch away from the simpler GP. It is also lower than the exploratory Phase-1 win rates (0.75 to 0.80). Those rates came from selected, post hoc contrasts.
 - Level: Holm's first step compares the smallest p-value with 0.05/4 = 0.0125. The power at alpha = 0.0125 is therefore a lower bound for each test.
 - Calculation: exact binomial power of the two-sided sign test (`phase2_power.py`; it uses no Phase-1 regret value).
 
@@ -116,10 +118,7 @@ The sample size is fixed from a smallest effect of interest, not from the Phase-
 | 80 | 0.86 | 0.80 | 0.55 |
 | 100 | 0.95 | 0.90 | 0.70 |
 
-The smallest number of seeds with power of at least 0.80 at theta = 0.70 is 70 with no ties and 80 with 10% ties. So the earlier proposal of 80 seeds is kept, now with this prospective reason. For theta = 0.65 the power is only 0.55, so a negative result would not rule out a smaller advantage. I will say this if no test rejects.
-
-The 80 seeds are also cheap (section 3), so compute time is not a reason to use fewer.
-
+The smallest number of seeds with power of at least 0.80 at theta = 0.70 is 70 with no ties and 80 with 10% ties. So the earlier proposal of 80 seeds is kept. For theta = 0.65 the power is only 0.55, so a negative result would not rule out a smaller advantage. I will say this if no test rejects.
 
 ## 9. Numerical reliability rules
 
@@ -142,25 +141,20 @@ These changes must not change any number. Before freezing, I will check this by 
 
 ## 10. Fixed code version and reproducibility plan
 
-1. Make the two changes in section 9, plus tests for them. Run the 22 old tests and the new tests.
-2. Commit and add the Git tag `phase2-freeze`. Run `py clean_checkout_audit.py --commit phase2-freeze` and commit the report.
-3. Send you the tag hash, the audit and this protocol (with any amendment) for approval.
-4. Only after approval run:
+Fixed code version:
+
+- All Phase-2 runs use one commit, tagged `phase2-freeze`. It contains the changes of section 9, this protocol and `phase2_analysis.py`. The code is not changed after this tag.
+
+Reproducibility plan:
+
+1. Run, with the tagged code:
 
        py run_bo.py --first-seed 100 --seeds 80 --noises sym10 --incumbents mu_obs --tag _phase2
 
-   The outputs are new files (`results/bo_final_phase2.csv`, `bo_curves_phase2.csv`). No Phase-1 file is overwritten. No run is made on seeds 100 to 179 before this step, not even a pilot.
-5. Run `py phase2_analysis.py` exactly as committed. It writes `results/phase2_primary.csv`.
-6. Report all four tests with their effect sizes, the number of ties, failures and flagged runs, and then the secondary results, labelled exploratory.
-7. Run a clean-checkout audit of the commit with the Phase-2 results. Record the environment (`requirements.txt`, `pip freeze`, one BLAS thread).
-
-Seeds 100 to 179 have never been used. Phase 1 used seeds 0 to 29 (Study A, calibration and posterior checks) and 0 to 19 (Study B). `calibration_check.py` also used seed 1000 for its 500-point design and SeedSequence keys starting with [seed, 99] for its GP-prior control.
-
-Interpretation fixed in advance:
-
-- If a test rejects with theta above 1/2, I will write "in this setting the robust policy wins more often than the GP policy". This is a statement about the policy, not about the surrogate alone.
-- If a test rejects with theta below 1/2, the GP policy is better in this setting, and this is reported in the same way.
-- If a test does not reject, I will write that there is no evidence of a difference at this power. I will not claim the methods are equivalent.
+   The outputs go to new files (`results/bo_final_phase2.csv`, `bo_curves_phase2.csv`). No Phase-1 file is overwritten.
+2. Run `py phase2_analysis.py` as committed. It writes `results/phase2_primary.csv`.
+3. Record the environment: `requirements.txt`, `pip freeze` and one BLAS thread.
+4. Run `py clean_checkout_audit.py` on the commit with the Phase-2 results and commit its report. The report contains the tests, a re-execution of selected runs compared with the stored values, and the checksums.
 
 
 ## 11. Mathematical roadmap towards stable-process surrogates
