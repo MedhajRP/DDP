@@ -2,7 +2,7 @@
 
 This file answers the Phase-1 acceptance queries. Everything here is built from the stored results, the Git history and `phase1_inventory.py`, which only reads stored files and writes `results/run_status_studyB.csv` and `audit/phase1_inventory.txt`.
 
-This package is commit a0d31ed25b51cd14883ab49fea4cae03f773e025 (short a0d31ed). Its clean-checkout audit is in `audit/clean_a0d31ed/` and was committed separately right after it, as with the earlier audits.
+The audited version of this package is commit a0d31ed25b51cd14883ab49fea4cae03f773e025 (short a0d31ed). Its clean-checkout audit is in `audit/clean_a0d31ed/`, which was added in the next commit, 89e86eb. The first version of this package, commit 38d6e59, and its audit in `audit/clean_38d6e59/` (commit 5407d85) are replaced by a0d31ed and its audit.
 
 Note: all clean-checkout runs mentioned here were run by me on my own laptop. They are my execution evidence, not an independent replication. Section 2 gives the commands so that the check can be repeated on another machine.
 
@@ -22,7 +22,9 @@ Note: all clean-checkout runs mentioned here were run by me on my own laptop. Th
 | f22ac0b | 15 Nov | sign test added, PDFs made deterministic, hand-edited text outputs fixed |
 | a0d31ed | 11 Dec | this package: this file, the Phase-2 protocol, the inventory, power and analysis scripts, requirements.txt |
 
-The model code (`robustbo/`) was changed only in bd188d9, 4814dca and 48d12de. All later commits change only scripts, documentation and audit files, so the model code of every later commit is the same as the corrected code of 48d12de. The full hashes are in `audit/phase1_inventory.txt`.
+The other commits of this package on main are: 38d6e59 (first version of the package), 5407d85 (clean-checkout audit of 38d6e59, `audit/clean_38d6e59/`), 0c4ba65 (change to section 10 of the protocol), and 89e86eb (clean-checkout audit of a0d31ed, `audit/clean_a0d31ed/`, and the commit references in this file and the README). None of them changes `robustbo/`.
+
+The model code (`robustbo/`) was changed only in bd188d9, 4814dca and 48d12de. All later commits change only scripts, documentation and audit files, so the model code of every later commit is the same as the corrected code of 48d12de. The full hashes of the commits up to f22ac0b are in `audit/phase1_inventory.txt`.
 
 One correction about the history. The README section "Revision (review of 31 October)" pointed to an audit of commit 118736c. I made and audited that commit locally, but I then replaced it with f22ac0b before pushing. So 118736c is not on GitHub and cannot be checked out. Its code is the same as f22ac0b (only README.md and audit/ differ), but the evidence should point to a commit that exists on main. For this reason I ran a new clean-checkout audit of the pushed commit of this package (section 2).
 

@@ -51,7 +51,7 @@ For each seed s and each pair (robust policy R, GP policy):
 
     d_s = regret(R, s) - regret(GP, s)          (negative d_s means R is better)
 
-Estimand: theta = P(d_s < 0 | d_s is not 0), the probability that the robust policy wins a non-tied seed. theta = 1/2 is the same as "the median of d_s is 0" when there are no ties.
+Estimand: theta = P(d_s < -1e-12 | |d_s| > 1e-12), the probability that the robust policy wins a seed that is not a tie. A tie is defined by the tolerance 1e-12 (section 5), so theta is defined relative to this tolerance and not to exact equality. A seed where both runs failed is a tie. theta = 1/2 is the same as "the median of d_s is 0" when there are no ties.
 
 Four primary tests, all two-sided:
 
@@ -64,7 +64,7 @@ Four primary tests, all two-sided:
 
 Test: exact two-sided sign test (binomial test with p = 1/2 on the number of seeds with d_s < 0).
 
-Effect sizes reported with each test: the win rate (the estimate of theta) with an exact 95% interval, and the median of d_s with a 95% bootstrap interval.
+Effect sizes reported with each test: the win rate (the estimate of theta) with an exact 95% interval, and the median of d_s with a 95% bootstrap interval. These intervals are marginal: each one has 95% coverage for its own test only and is not adjusted for the four tests. Only the Holm-adjusted p-values (section 6) control the family-wise error.
 
 Why the sign test and not the Wilcoxon signed-rank test: the Wilcoxon test can be read as a test of a zero median only if the distribution of d_s is symmetric. In Phase 1 the paired differences were clearly skewed (many near 0 and a few large ones), so this assumption is not reasonable. The sign test needs no symmetry assumption, and its estimand (how often the robust policy wins) is easy to explain. The cost is lower power, which is accounted for in section 7.
 
@@ -74,7 +74,10 @@ Why these four tests and not more: two robust approximations against the one bas
 ## 5. Ties and failures
 
 - Tie: |d_s| <= 1e-12. Ties are dropped from the sign test, and their number is reported. If more than 10% of the seeds in a test are ties, I will say so next to the result, because the power in section 7 was computed for at most 10% ties.
-- Failed run: a run that raises an error or gives a non-finite regret. It is kept and counted as a loss for the method that failed: d_s = +infinity if the robust run failed, -infinity if the GP run failed, and a tie if both failed. A failed run is never re-run with a different seed and is never removed.
+- Failed run: a run that raised an error, which `run_bo.py` records in the `failed` column of its record. It is kept and counted as a loss for the method that failed: d_s = +infinity if the robust run failed, -infinity if the GP run failed, and a tie if both failed. A failed run is never re-run with a different seed and is never removed.
+- Missing record: a registered run that has no record at all. This is not a failure. `phase2_analysis.py` stops with an error and gives no result if any of the following holds: the input does not have exactly 480 records, one for each registered problem, policy and seed; a key is duplicated; a record has a setting that is not registered (another noise, incumbent, policy, problem or seed); a run has no finite regret and no recorded failure; or a run that did not fail is missing a diagnostic of section 8.
+- Infinite d_s: the sign test counts +infinity as a loss and -infinity as a win. The median of d_s is undefined if its two middle values are -infinity and +infinity, and it is then reported as undefined. The bootstrap interval uses order statistics of the bootstrap medians, without interpolation, and it is reported as undefined if the median or any bootstrap median is undefined. The Wilcoxon p-value uses only the finite, non-tied d_s, and the number used is reported.
+- Tail quantiles: the 90th-percentile regret of a policy counts its failed runs as +infinity and is taken as an order statistic, so it is +infinity if more than 10% of its runs failed.
 - Unreliable run: kept in the primary analysis. As a sensitivity analysis only, the sign test is repeated without the seeds where either run is unreliable. The primary conclusion is the one with all runs.
 
 
@@ -120,7 +123,7 @@ A run gets the worst flag of its 41 fits. If L-BFGS-B fails for every hyperparam
 
 To apply these rules to every fit, Phase 2 needs two small changes that only record diagnostics:
 
-1. Store min eig(B) of every Laplace-t fit, and the number of VI-t inner loops that did not converge or had an ELBO decrease, in the BO history. These go into new columns of `bo_final_phase2.csv`.
+1. Store min eig(B) of every Laplace-t fit, and the number of VI-t inner loops that did not converge or had an ELBO decrease, in the BO history. These go into new columns of `bo_final_phase2.csv`: `min_eig_B` (smallest over the 41 fits) next to the existing `n_fallback` for Laplace-t, `n_vi_not_converged` and `n_vi_elbo_decrease` for VI-t, and `reliability_flag` for every run. `phase2_analysis.py` requires these values for every run that did not fail.
 2. Add a `--first-seed` option to `run_bo.py`, so that seeds 100 to 179 can be run. Also add a `--noises`/`--incumbents`/`--tag` selection, so that only the 480 planned runs are made and they go to new files.
 
 These changes must not change any number. Before freezing, I will check this by re-running the six BO runs of the clean-checkout audit and comparing them with the corrected-code values.
@@ -150,9 +153,12 @@ This is theory work. It needs no BO simulation, only small numerical checks like
 
 ### 10.1 Notation and the three formulations
 
-An alpha-stable random variable S has characteristic function
+An alpha-stable random variable S ~ S_alpha(sigma, beta, mu) has characteristic function
 
-    E exp(i t S) = exp( -sigma^alpha |t|^alpha (1 - i beta sign(t) tan(pi alpha / 2)) + i mu t ),   0 < alpha <= 2.
+    alpha not 1:  E exp(i t S) = exp( -sigma^alpha |t|^alpha (1 - i beta sign(t) tan(pi alpha / 2)) + i mu t ),
+    alpha = 1:    E exp(i t S) = exp( -sigma |t| (1 + i beta (2/pi) sign(t) log|t|) + i mu t ),
+
+with 0 < alpha <= 2, sigma > 0, -1 <= beta <= 1. The first formula cannot be used at alpha = 1, because tan(pi alpha / 2) is infinite there, so alpha = 1 needs the second formula. This is the parameterization of Samorodnitsky and Taqqu (Nolan's S1). In it the location is not continuous in alpha at alpha = 1 when beta is not 0. For the symmetric case (beta = 0) both formulas give exp(-sigma^alpha |t|^alpha + i mu t), so there is no problem there. I will use S1 everywhere and set it explicitly in `scipy.stats.levy_stable`, so that the numerical checks use the same parameterization as the derivations.
 
 alpha = 2 is the Gaussian case. For alpha < 2 the variance is infinite, and for alpha <= 1 the mean does not exist either. Apart from alpha = 2, 1 (Cauchy) and 1/2 (Levy), there is no closed-form density, so densities must be computed numerically.
 
@@ -164,12 +170,18 @@ There are three different ways to use stable laws in a surrogate:
 
 ### 10.2 Step 1: the Student-t process as the reference case
 
-A Student-t process can be written as f = sqrt(V) G, where G ~ GP(0, k) and V is one inverse-gamma random scale shared by the whole function. Given n observations y (noise included in the kernel), the posterior predictive is again multivariate t (Shah, Wilson and Ghahramani, 2014):
+A Student-t process can be written as f = sqrt(V) G, where G ~ GP(0, k) and V is one inverse-gamma random scale shared by the whole function.
 
-- its mean is the GP posterior mean k*^T K^-1 y;
-- its scale is the GP posterior covariance multiplied by (nu + beta - 2) / (nu + n - 2), where beta = y^T K^-1 y.
+Covariance versus scale matrix. Two parameterizations are used, and they must not be mixed:
 
-So a single outlier changes the predictive variance everywhere, but the posterior mean is exactly the GP mean. This is the precise reason why a Student-t process prior is not robust to individual outliers.
+- Scale-matrix form: V ~ InvGamma(nu/2, nu/2). Then K is the scale matrix of f, and the covariance of f is nu/(nu - 2) K, which exists only for nu > 2. Given n observations, the predictive is multivariate t with nu + n degrees of freedom, mean k*^T K^-1 y and scale matrix (nu + beta) / (nu + n) times the GP posterior covariance, where beta = y^T K^-1 y.
+- Covariance form (Shah, Wilson and Ghahramani, 2014): V ~ InvGamma(nu/2, (nu - 2)/2), so that K is the covariance of f. This needs nu > 2. The predictive covariance is the GP posterior covariance multiplied by (nu + beta - 2) / (nu + n - 2).
+
+The two forms give the same model when nu > 2 (the scale matrix is (nu - 2)/nu times the covariance). For the stable case below the variance is infinite, so only the scale-matrix form makes sense there, and every comparison with the Student-t process (for example the check at alpha = 1, where nu = 1) has to use the scale-matrix form.
+
+Shared scale. These formulas hold when the noise is included in the kernel, so that the noise is multiplied by the same V as the function: y = sqrt(V) (G(x) + noise). This is the shared-scale model. With the usual independent additive noise, y = f(x) + e with e ~ N(0, s^2 I) independent of V, the formulas above do not hold (see 10.3 (f)).
+
+In the shared-scale model the posterior mean is exactly the GP mean, and a single outlier changes only the predictive scale, everywhere, through beta. So a Student-t process prior is not robust to individual outliers in its posterior mean. Whether the predictive distribution or the BO policy is affected is a different question (10.3 (g)).
 
 ### 10.3 Step 2: sub-Gaussian alpha-stable process prior (formulation A)
 
@@ -181,11 +193,25 @@ Define f = sqrt(A) G, where G ~ GP(0, k) and A is an independent, totally right-
 
 where g is the density of A. Things to prove and check:
 
-- (a) Moments after conditioning. g(A) behaves like A^(-1-alpha/2) for large A. Then p(A | y) behaves like A^(-1-(n+alpha)/2), so E[A | y] is finite when n + alpha > 2. This means the predictive mean and variance are finite once there are at least 2 observations, although the prior has infinite variance. I need to make this argument rigorous, including the behaviour near A = 0.
-- (b) Posterior mean equals the GP mean, as in 10.2. So formulation A only changes the uncertainty scale, through beta, and does not by itself give robustness to individual outliers. I expect this to be a clear negative result. It is worth stating, because "stable-process surrogate" could easily be misunderstood as "robust surrogate".
+Here K is a scale (shape) matrix, not a covariance, and the formulas are for the shared-scale model of 10.2 (noise included in K and multiplied by A).
+
+- (a) Moments after conditioning. Assume y is not 0 and K is positive definite, so beta > 0. The argument has three parts:
+  - Large A: g(A) behaves like c A^(-1-alpha/2) for some constant c > 0. Then A^k p(A | y) behaves like A^(k-1-(n+alpha)/2), so E[A^k | y] is finite if and only if k < (n + alpha)/2.
+  - Near A = 0: exp(-beta / (2A)) goes to 0 faster than any power of A, and g(A) also goes to 0 faster than any power (the density of a positive stable variable with index alpha/2 < 1 has a tail of the form exp(-c A^(-alpha/(2-alpha))) at 0). So there is no problem at A = 0, and all negative moments E[A^(-k) | y] are finite.
+  - The normalizing constant of p(A | y) is finite for every n >= 1 by the same two bounds.
+
+  So E[A | y] is finite exactly when n + alpha > 2, and E[sqrt(A) | y] exactly when n + alpha > 1. The predictive mean of f* exists for n >= 1, and its predictive variance E[A | y] S* exists when n + alpha > 2, i.e. for n >= 2, or for n = 1 with alpha > 1. This holds although the prior has infinite variance. With independent additive noise (f), p(A | y) is proportional to N(y; 0, A K + s^2 I) g(A). It has the same A^(-n/2) behaviour for large A, so the same conditions hold, and near A = 0 the likelihood tends to N(y; 0, s^2 I), which is finite.
+- (b) In the shared-scale model the posterior mean equals the GP mean, as in 10.2. So formulation A only changes the uncertainty scale, through beta, and does not by itself make the posterior mean robust to individual outliers. I expect this to be a clear negative result. It is worth stating, because "stable-process surrogate" could easily be misunderstood as "robust surrogate".
 - (c) Expected Improvement. EI(x) = integral of EI_Gauss(m*, A S*; eta) p(A | y) dA. This is a 1-D integral and is finite under (a). It can be computed by quadrature, with g from `scipy.stats.levy_stable`.
-- (d) Checks with known answers: alpha = 2 must give the GP; alpha = 1 gives A = a Levy (inverse-gamma with shape 1/2) variable, so f is a multivariate Cauchy, i.e. a Student-t process with nu = 1. These two cases will be unit tests, like `test_robust_reduces_to_gp_for_large_nu`.
+- (d) Checks with known answers: alpha = 2 must give the GP; alpha = 1 gives A = a Levy (inverse-gamma with shape 1/2) variable, so f is a multivariate Cauchy, i.e. a Student-t process with nu = 1 in the scale-matrix form of 10.2 (the covariance form does not exist for nu = 1). The scale of A must be chosen so that the two match. These two cases will be unit tests, like `test_robust_reduces_to_gp_for_large_nu`.
 - (e) Estimating alpha and the kernel hyperparameters: the marginal likelihood is a 1-D integral over A, so it can be maximised numerically. How well alpha can be identified from one function with small n is an open question.
+- (f) Independent additive noise. If y = sqrt(A) G(x) + e with e ~ N(0, s^2 I) independent of A, then given A the model is a GP with covariance A K + s^2 I. The posterior mean given A is A k*^T (A K + s^2 I)^-1 y, which depends on A. So the posterior mean is the 1-D integral of this over p(A | y), it is not the GP mean, and it has no closed form. The statements in (b) and 10.2 are only for the shared-scale model.
+- (g) Kinds of robustness. I will keep three questions apart, and every claim will say which one it is about:
+  - posterior-mean robustness: the change of the posterior mean stays bounded when one y_i goes to infinity;
+  - predictive robustness: the change of the predictive distribution (its scale and quantiles) stays bounded;
+  - BO-policy robustness: the points chosen by EI and the recommended point do not change much.
+
+  In the shared-scale model the posterior mean is not robust (b), but the predictive scale changes everywhere through beta. Since EI depends on the predictive scale, the BO policy can still change after one outlier even though the posterior mean does not. In formulation A, (b) is a statement about the posterior mean only.
 
 ### 10.4 Step 3: GP prior with stable observation noise (formulation B)
 
@@ -194,7 +220,7 @@ Write each noise term as e_i = sqrt(A_i) Z_i, with independent positive (alpha/2
 - Inference by data augmentation: alternate between the GP posterior given the A_i (exact Gaussian algebra) and the distribution of each A_i given its residual r_i, which is proportional to A_i^(-1/2) exp(-r_i^2 / (2 A_i)) g(A_i). Unlike the inverse-gamma case this is not a standard distribution. It needs either a 1-D numerical expectation of 1/A_i (for an EM or mean-field VI scheme like the current VI-t) or a rejection or slice sampler (for Gibbs sampling).
 - Laplace's method is harder than for the Student-t, because the log-density of the noise has no closed form and is not concave. The VI or EM route is the natural first choice.
 - Verification as in Phase 1: compare with the Student-t VI-t at matching tail behaviour, check the alpha -> 2 limit, check the gradient by finite differences, and do the 1-D test with injected outliers (as in `verify_gp.py`).
-- Theory question: does the posterior mean down-weight a single large residual (bounded influence) for alpha < 2, as for the Student-t? Both noises have polynomial tails, so I expect a similar redescending effect, but this has to be shown.
+- Theory question: does the posterior mean down-weight a single large residual (bounded influence) for alpha < 2, as for the Student-t? Both noises have polynomial tails, so I expect a similar redescending effect, but this has to be shown. This is posterior-mean robustness (10.3 (g)). The effect of an outlier on the predictive intervals and on the points EI chooses has to be checked separately.
 
 ### 10.5 Step 4: non-sub-Gaussian stable processes (formulation C, longer term)
 
