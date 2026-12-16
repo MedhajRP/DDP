@@ -1,0 +1,49 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\medha\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\python.exe
+metadata: {'Python': '3.12.10', 'Platform': 'Windows-11-10.0.26300-SP0', 'Packages': {'pytest': '9.1.1', 'pluggy': '1.6.0'}, 'Plugins': {'anyio': '4.12.1', 'Faker': '40.15.0', 'hydra-core': '1.3.2', 'json-report': '1.5.0', 'metadata': '3.1.1'}, 'JAVA_HOME': 'C:\\Program Files\\Java\\jdk-11'}
+rootdir: D:\DDP_clean_b9bf1c4
+plugins: anyio-4.12.1, Faker-40.15.0, hydra-core-1.3.2, json-report-1.5.0, metadata-3.1.1
+collecting ... collected 40 items
+
+tests/test_models.py::test_exact_lml_matches_scipy PASSED                [  2%]
+tests/test_models.py::test_exact_posterior_matches_sklearn PASSED        [  5%]
+tests/test_models.py::test_exact_gradient PASSED                         [  7%]
+tests/test_models.py::test_student_t_derivatives PASSED                  [ 10%]
+tests/test_models.py::test_student_t_predictive_density[0.05-0.3-0.1] PASSED [ 12%]
+tests/test_models.py::test_student_t_predictive_density[2.0-0.01-1.5] PASSED [ 15%]
+tests/test_models.py::test_student_t_predictive_density[0.1-0.1-25.0] PASSED [ 17%]
+tests/test_models.py::test_student_t_cdf_vs_bruteforce[0.02-0.5] PASSED  [ 20%]
+tests/test_models.py::test_student_t_cdf_vs_bruteforce[0.5-0.5] PASSED   [ 22%]
+tests/test_models.py::test_student_t_cdf_vs_bruteforce[3.0-0.05] PASSED  [ 25%]
+tests/test_models.py::test_student_t_interval_quantiles PASSED           [ 27%]
+tests/test_models.py::test_robust_gradient[LaplaceStudentTGP] PASSED     [ 30%]
+tests/test_models.py::test_robust_gradient[VIStudentTGP] PASSED          [ 32%]
+tests/test_models.py::test_robust_reduces_to_gp_for_large_nu[LaplaceStudentTGP] PASSED [ 35%]
+tests/test_models.py::test_robust_reduces_to_gp_for_large_nu[VIStudentTGP] PASSED [ 37%]
+tests/test_models.py::test_laplace_mode_is_stationary PASSED             [ 40%]
+tests/test_models.py::test_vi_downweights_outliers PASSED                [ 42%]
+tests/test_models.py::test_fit_improves_objective[ExactGP] PASSED        [ 45%]
+tests/test_models.py::test_fit_improves_objective[LaplaceStudentTGP] PASSED [ 47%]
+tests/test_models.py::test_fit_improves_objective[VIStudentTGP] PASSED   [ 50%]
+tests/test_models.py::test_noise_common_random_numbers PASSED            [ 52%]
+tests/test_models.py::test_ei_matches_monte_carlo PASSED                 [ 55%]
+tests/test_phase2_analysis.py::test_complete_data_is_accepted PASSED     [ 57%]
+tests/test_phase2_analysis.py::test_missing_record_is_rejected PASSED    [ 60%]
+tests/test_phase2_analysis.py::test_extra_record_is_rejected PASSED      [ 62%]
+tests/test_phase2_analysis.py::test_duplicate_record_is_rejected PASSED  [ 65%]
+tests/test_phase2_analysis.py::test_missing_regret_without_recorded_failure_is_rejected PASSED [ 67%]
+tests/test_phase2_analysis.py::test_all_ties PASSED                      [ 70%]
+tests/test_phase2_analysis.py::test_unilateral_failures PASSED           [ 72%]
+tests/test_phase2_analysis.py::test_simultaneous_failure_is_a_tie PASSED [ 75%]
+tests/test_phase2_analysis.py::test_failed_run_needs_no_diagnostics PASSED [ 77%]
+tests/test_phase2_analysis.py::test_many_failures_give_infinite_tail_and_undefined_median PASSED [ 80%]
+tests/test_phase2_analysis.py::test_missing_diagnostic_column_is_rejected[reliability_flag] PASSED [ 82%]
+tests/test_phase2_analysis.py::test_missing_diagnostic_column_is_rejected[min_eig_B] PASSED [ 85%]
+tests/test_phase2_analysis.py::test_missing_diagnostic_column_is_rejected[n_vi_not_converged] PASSED [ 87%]
+tests/test_phase2_analysis.py::test_missing_diagnostic_value_is_rejected[Laplace-t-min_eig_B-nan] PASSED [ 90%]
+tests/test_phase2_analysis.py::test_missing_diagnostic_value_is_rejected[Laplace-t-n_fallback-nan] PASSED [ 92%]
+tests/test_phase2_analysis.py::test_missing_diagnostic_value_is_rejected[VI-t-n_vi_elbo_decrease-nan] PASSED [ 95%]
+tests/test_phase2_analysis.py::test_missing_diagnostic_value_is_rejected[GP-reliability_flag-nan] PASSED [ 97%]
+tests/test_phase2_analysis.py::test_missing_diagnostic_value_is_rejected[GP-reliability_flag-ok] PASSED [100%]
+
+============================= 40 passed in 3.31s ==============================
