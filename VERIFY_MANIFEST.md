@@ -5,7 +5,7 @@ The commands below check the code of this version on another machine. None of th
 ## Code
 
 - Repository: https://github.com/MedhajRP/DDP
-- Commit: the commit that added this file (the one after 08dd430). It is not the `phase2-freeze` tag.
+- Commit: `<commit>`. A commit cannot contain its own hash, so the next commit writes the full hash here and adds the test log `audit/tests_<commit>/`. It is not the `phase2-freeze` tag.
 
 ## My environment
 
@@ -26,7 +26,7 @@ Use Python 3.12 for `python` (for example `py -3.12` on Windows).
 git clone https://github.com/MedhajRP/DDP.git ddp-check
 cd ddp-check
 git checkout <commit>
-python -m venv .venv            # then activate it
+python -m venv ../ddp-check-env # outside the clone, so that step 5 prints nothing; then activate it
 python -m pip install -r requirements.txt
 
 # 1. all tests (synthetic data only; about 1.5 minutes)
@@ -43,16 +43,16 @@ python run_bo.py --dry-run
 # 4. the Phase-2 analysis on the stored Phase-1 file (prints only)
 python phase2_analysis.py --dry-run
 
-# 5. nothing was written, and no stored result is different from 08dd430
+# 5. nothing was written, and no stored file of 08dd430 is changed or deleted
 git status --short
-git diff --stat 08dd430 HEAD -- results audit figures tables
+git diff --stat --no-renames --diff-filter=MD 08dd430 HEAD -- results audit figures tables
 ```
 
 In Windows PowerShell, run `$env:PYTHONDONTWRITEBYTECODE = "1"` before step 1 instead of the prefix.
 
 ## What you should see
 
-1. `162 passed`: 22 in `tests/test_models.py`, 99 in `tests/test_phase2_analysis.py`, 41 in `tests/test_run_bo.py`.
+1. `163 passed`: 22 in `tests/test_models.py`, 100 in `tests/test_phase2_analysis.py`, 41 in `tests/test_run_bo.py`.
 2. The dry run prints:
 
    ```text
@@ -75,4 +75,4 @@ In Windows PowerShell, run `$env:PYTHONDONTWRITEBYTECODE = "1"` before step 1 in
 
 ## What this does not check
 
-No BO job is run. The check that the diagnostic recording does not change any number of a real run (re-running the six BO runs of the clean-checkout audit, `PHASE2_PROTOCOL.md` section 8) comes before the freeze. In this version it is only checked at unit level: model fits with and without the recording are exactly the same (`tests/test_run_bo.py`).
+No BO job is run. The check that the diagnostic recording does not change any number of a real run (re-running the six BO runs of the clean-checkout audit, `PHASE2_PROTOCOL.md` section 8) and `clean_checkout_audit.py` are part of the freeze stage, and were not run. In this version it is only checked at unit level: model fits with and without the recording are exactly the same (`tests/test_run_bo.py`).

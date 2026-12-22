@@ -1,5 +1,14 @@
 # Change log
 
+## 22 December 2026: corrections to the version of 21 December
+
+This version replaces 884a60d. It is not the `phase2-freeze` tag. I did not run any BO job or `clean_checkout_audit.py`, and no stored file in `results/`, `audit/`, `figures/` or `tables/` was changed.
+
+- `phase2_analysis.py`: a failed run with a value in a descriptive column (`rmse` to `fit_time`) is now rejected. `PHASE2_SCHEMA.md` already allowed these columns for successful runs only, but the check was missing. The statistics code is not changed.
+- `tests/test_phase2_analysis.py`: one new test for this (100 tests; 163 in total).
+- `VERIFY_MANIFEST.md`: the virtual environment is now made outside the clone, because inside it `git status` in step 5 was not empty. Step 5 now looks for changed or deleted stored files, since test logs are added to `audit/`. The full commit hash is written in the file.
+- `PHASE2_PROTOCOL.md` section 8 and `VERIFY_MANIFEST.md`: the six-run check is part of the freeze stage and has not been done yet.
+
 ## 21 December 2026: Phase-2 run selection, diagnostics and record format
 
 Previous commit: 08dd430 (b9bf1c4 and its clean-checkout audit). This commit is not the `phase2-freeze` tag.

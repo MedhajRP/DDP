@@ -12,10 +12,10 @@ module that run_bo.py also uses to produce the records.
               is duplicated, a setting is not registered, or a record breaks the schema: a status
               other than 'success' / 'failure', a failure without a failure_reason, a success
               with a failure_reason or without a finite nonnegative regret, a failure with a
-              regret or diagnostics, a diagnostic count that is not an integer from 0 to 41, a
-              value of a diagnostic that does not apply to the model, a reliability_flag that
-              does not follow the thresholds of section 8, or run-level diagnostics that do not
-              agree with the per-fit rows.
+              regret, any other result or diagnostics, a diagnostic count that is not an integer
+              from 0 to 41, a value of a diagnostic that does not apply to the model, a
+              reliability_flag that does not follow the thresholds of section 8, or run-level
+              diagnostics that do not agree with the per-fit rows.
   primary   : 4 exact two-sided sign tests (VI-t vs GP and Laplace-t vs GP, on Branin and Camel,
               10% symmetric contamination, mu_obs incumbent), Holm over the 4 at alpha = 0.05
   estimand  : theta = P(d_s < -1e-12 | |d_s| > 1e-12). |d_s| <= 1e-12 is a tie and is dropped
@@ -69,6 +69,9 @@ FLAGS = reg.FLAGS
 # run-level diagnostics that every successful run has (PHASE2_PROTOCOL.md section 8,
 # PHASE2_SCHEMA.md); values that do not apply to a model are empty (counts: empty or 0)
 RUN_DIAGNOSTICS = list(reg.ALL_RUN_COUNTS) + ["min_eig_B"]
+# descriptive results (PHASE2_SCHEMA.md section 3): only a successful run may have them
+RESULT_COLUMNS = ["rmse", "nlpd_f", "cov_f", "width_f", "regret_naive", "regret_oracle", "sigma",
+                  "n_outliers", "wall", "fit_time"]
 FIT_COLUMNS = list(reg.ALL_FIT_INDICATORS) + ["min_eig_B", "fit_flag"]
 N_BOOT, BOOT_SEED = 10_000, 20261211
 assert set(MODELS) == set(reg.MODELS.values())
@@ -162,6 +165,11 @@ def validate(df, seeds, fits=None, check_diagnostics=True):
     bad = failed & ~_empty(df["regret"])
     if bad.any():
         _reject("failed runs with a regret (contradictory record)", df, bad)
+    for c in RESULT_COLUMNS:
+        if c in df.columns:
+            bad = failed & ~_empty(df[c])
+            if bad.any():
+                _reject(f"failed runs with a value of {c} (contradictory record)", df, bad, KEY + [c])
     bad = ~failed & ~np.isfinite(regret)
     if bad.any():
         _reject("successful runs without a finite regret", df, bad)

@@ -43,7 +43,7 @@ The key of a record is (`problem`, `noise`, `model`, `incumbent`, `seed`). 2 pro
 | `n_vi_search_max_inner` | count | `VI-t`: number of fits in which an inner loop of the hyperparameter search stopped at max_inner, 0 to 41. Others: empty or 0. |
 | `reliability_flag` | text | `success`: `none`, `caution` or `unreliable`. It must be the flag that the rules of section 5 give for the run values, and the worst `fit_flag` of the run's 41 per-fit rows. `GP` is always `none`. `failure`: empty. |
 
-A failed run has no result: `regret`, `reliability_flag` and every diagnostic are empty. A count is a finite integer from 0 to 41, because each count is a number of fits.
+A failed run has no result: `regret`, the descriptive columns (`rmse` to `fit_time`), `reliability_flag` and every diagnostic are empty. A count is a finite integer from 0 to 41, because each count is a number of fits.
 
 ## 4. Per-fit row (`bo_curves_phase2.csv`)
 
@@ -85,7 +85,7 @@ It stops with an error and computes no result if:
 - a column is missing, or the old `failed` column is present (a failure must be recorded with `status` and `failure_reason`, not inferred from a non-empty text);
 - a seed is not an integer, a setting or the budget is not registered, a key is duplicated, a registered record is missing, or there are not exactly 480 records;
 - `status` is not exactly `success` or `failure`; a failure has no `failure_reason`; a success has a `failure_reason`; a failure has a `regret`; a success has no finite `regret`, or a regret below -1e-12;
-- a failed run has a `reliability_flag` or a diagnostic;
+- a failed run has a value in a descriptive column, a `reliability_flag` or a diagnostic;
 - a successful run has a `reliability_flag` that is not `none`, `caution` or `unreliable`, a count that is not an integer from 0 to 41, a value of a diagnostic that does not apply to its model, or (Laplace-t) no finite `min_eig_B`;
 - a `reliability_flag` is not the flag that the rules of section 5 give for the run values;
 - the per-fit file is missing or lacks a column; a per-fit row does not belong to a successful registered run; a (key, `iter`) appears twice; `iter` is outside 0 to 40; a successful run does not have exactly 41 rows;

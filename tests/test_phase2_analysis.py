@@ -174,6 +174,24 @@ def test_failed_run_with_a_result_is_rejected(column, value):
         analyse(df)
 
 
+def test_failed_run_with_a_descriptive_result_is_rejected():
+    """The descriptive columns are for successful runs only (PHASE2_SCHEMA.md, section 3)."""
+    df = make_data()
+    columns = ["rmse", "nlpd_f", "cov_f", "width_f", "regret_naive", "regret_oracle", "sigma",
+               "n_outliers", "wall", "fit_time"]
+    df[columns] = 0.5
+    fail(df, "branin", "Laplace-t", 100)
+    m = row(df, "branin", "Laplace-t", 100)
+    fits = make_fits(df)
+    df.loc[m, columns] = np.nan
+    pa.validate(df, SEEDS, fits)                # empty for the failed run: accepted
+    for c in columns:
+        bad = df.copy()
+        bad.loc[m, c] = 0.5
+        with pytest.raises(pa.DataError, match=f"failed runs with a value of {c} "):
+            pa.validate(bad, SEEDS, fits)
+
+
 def test_failed_run_has_no_diagnostics_and_no_per_fit_rows():
     df = make_data()
     fail(df, "branin", "Laplace-t", 100)
