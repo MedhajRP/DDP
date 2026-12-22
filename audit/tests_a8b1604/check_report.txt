@@ -1,0 +1,57 @@
+Checks of commit a8b1604bca6829b578a004817d7b1e6a838e2041 in a clean clone
+Date: 2026-12-22 13:35 +0530
+Environment: virtual environment made from requirements.txt only (environment.txt)
+
+Tests (full output: pytest_output.txt). The three test files were run at the same time, one command
+each, with --no-header (leaves out the local paths of my laptop).
+$ python -m pytest -v -p no:cacheprovider --no-header tests/test_models.py
+============================= 22 passed in 4.46s ==============================
+$ python -m pytest -v -p no:cacheprovider --no-header tests/test_phase2_analysis.py
+============================ 100 passed in 17.80s =============================
+$ python -m pytest -v -p no:cacheprovider --no-header tests/test_run_bo.py
+============================= 41 passed in 7.68s ==============================
+Total: 163 passed, 0 failed, with errors or skipped
+
+$ python run_bo.py --first-seed 100 --seeds 80 --noises sym10 --incumbents mu_obs --tag _phase2 --dry-run
+DRY RUN: no BO job is run and nothing is written.
+  jobs       : 480 (480 unique)
+  seeds      : 100-179 (80 seeds)
+  problems   : branin, camel
+  noises     : sym10
+  incumbents : mu_obs
+  models     : Laplace-t, VI-t, GP
+  budget     : 10 initial points + 40 EI steps (41 fits per run)
+  outputs    : results/bo_final_phase2.csv, results/bo_curves_phase2.csv (new files)
+  checkpoint : results/bo_checkpoint_phase2.pkl (none, or empty)
+  registry   : exactly the 480 registered Phase-2 jobs (phase2_registry.py)
+[exit 0]
+
+$ python run_bo.py --first-seed 100 --seeds 80 --noises sym10 --incumbents mu_obs --dry-run
+run_bo: seeds 100-179 are reserved for the registered Phase-2 jobs, which must be run exactly as registered with --tag _phase2. Nothing was run or written.
+[exit 1]
+
+$ python run_bo.py --first-seed 100 --seeds 79 --noises sym10 --incumbents mu_obs --tag _phase2 --dry-run
+run_bo: --tag _phase2 is reserved for the 480 registered Phase-2 jobs; this selection has 0 unregistered jobs and misses 6 registered ones. Nothing was run or written.
+[exit 1]
+
+$ python run_bo.py --dry-run
+run_bo: results/bo_final.csv exists, and existing results are never overwritten (use a new --tag). Nothing was run or written.
+[exit 1]
+
+$ python phase2_analysis.py --dry-run
+DRY RUN on the Phase-1 file (seeds 0-19). This only checks that the code works.
+The Phase-1 file has no per-fit diagnostics, so the diagnostics check is skipped here.
+It is NOT a Phase-2 result and nothing is written.
+
+hypothesis problem    robust  seeds  failed_robust  failed_gp  ties  n_used  robust_wins  win_rate  win_ci_lo  win_ci_hi  p_sign  median_d   ci_lo   ci_hi  boot_undefined  loss_rate  q90_robust  q90_gp  p_wilcoxon_descriptive  wilcoxon_n  unreliable_seeds_dropped  p_sign_without_unreliable  p_sign_holm  reject_H0
+        H1  branin      VI-t     20              0          0     0      20           15      0.75     0.5090     0.9134  0.0414   -0.0458 -0.1763 -0.0173               0       0.25      0.2043  0.9835                  0.0042          20                         0                     0.0414       0.1242      False
+        H1   camel      VI-t     20              0          0     0      20           16      0.80     0.5634     0.9427  0.0118   -0.2097 -0.8312 -0.0246               0       0.20      0.3152  3.1010                  0.0049          20                         0                     0.0118       0.0473       True
+        H2  branin Laplace-t     20              0          0     0      20           15      0.75     0.5090     0.9134  0.0414   -0.0462 -0.1350 -0.0211               0       0.25      0.2864  0.9835                  0.0266          20                         0                     0.0414       0.1242      False
+        H2   camel Laplace-t     20              0          0     0      20           15      0.75     0.5090     0.9134  0.0414   -0.2096 -0.6082 -0.0763               0       0.25      0.8278  3.1010                  0.0136          20                         0                     0.0414       0.1242      False
+[exit 0]
+
+$ git status --short
+[exit 0]
+
+$ git diff --stat --no-renames --diff-filter=MD 08dd430 HEAD -- results audit figures tables
+[exit 0]
