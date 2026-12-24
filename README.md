@@ -211,10 +211,10 @@ python -m pytest -q
 Expected result in the tested environment:
 
 ```text
-163 passed
+164 passed
 ```
 
-`tests/test_models.py` has the 22 model tests; `tests/test_phase2_analysis.py` (100) and `tests/test_run_bo.py` (41) test the Phase-2 analysis, record schema, job registry, run selection and diagnostic recording on synthetic data, without any benchmark BO run. The model tests check:
+`tests/test_models.py` has the 22 model tests; `tests/test_phase2_analysis.py` (100) and `tests/test_run_bo.py` (42) test the Phase-2 analysis, record schema, job registry, run selection and diagnostic recording on synthetic data, without any benchmark BO run. The model tests check:
 
 - exact GP marginal likelihood against SciPy;
 - exact GP posterior mean/covariance against scikit-learn;

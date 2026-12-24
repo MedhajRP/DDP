@@ -245,6 +245,38 @@ def test_mocked_phase2_run_gives_records_that_the_analysis_accepts(results, monk
         assert pickle.load(fh)["format"] == run_bo.CHECKPOINT_FORMAT
 
 
+def test_all_480_jobs_failing_is_written_and_analysed(results, monkeypatch, capsys):
+    """Every registered job fails: both files still have all their columns (the per-fit file is
+    header-only), the summary does not stop, and the analysis gives 80 ties per comparison."""
+    monkeypatch.setattr(run_bo, "run_bo", fake_run_bo)
+    ok_run, ok_fits = run_bo.job(("branin", "sym10", "vi", "mu_obs", 100, 10, 40))   # successful
+
+    def always_fails(*args, **kwargs):
+        raise RuntimeError("mock failure")
+
+    monkeypatch.setattr(run_bo, "run_bo", always_fails)
+    run_bo.main(PHASE2 + ["--workers", "1"])
+    out = capsys.readouterr().out
+    assert "failed runs: 480" in out and "no regret values" in out
+
+    final = pd.read_csv(results / "bo_final_phase2.csv", float_precision="round_trip")
+    fits = pd.read_csv(results / "bo_curves_phase2.csv", float_precision="round_trip")
+    assert list(final.columns) == run_bo.RUN_COLUMNS == list(ok_run)      # same as a successful run
+    assert list(fits.columns) == run_bo.CURVE_COLUMNS == list(ok_fits[0])
+    assert len(final) == 480 and not final.duplicated(pa.KEY).any()
+    assert set(map(tuple, final[pa.KEY].itertuples(index=False))) == reg.registered_keys()
+    assert (final.status == "failure").all() and final.failure_reason.str.contains("mock failure").all()
+    assert final[run_bo.RUN_COLUMNS[9:]].isna().all().all()               # rmse to reliability_flag
+    assert len(fits) == 0
+
+    res = pa.analyse(final, pa.PHASE2_SEEDS, fits)
+    assert len(res) == 4
+    assert (res.failed_robust == 80).all() and (res.failed_gp == 80).all()
+    assert (res.ties == 80).all() and (res.n_used == 0).all()
+    assert (res.p_sign == 1.0).all() and (res.p_sign_holm == 1.0).all() and not res.reject_H0.any()
+    assert (res.q90_robust == np.inf).all() and (res.q90_gp == np.inf).all()
+
+
 def test_job_record_keeps_the_phase1_columns(monkeypatch):
     """clean_checkout_audit.py calls run_bo.job with this 7-tuple and compares every stored
     column of results/bo_final.csv; these columns, and n_fallback = 0 for GP and VI-t, stay."""

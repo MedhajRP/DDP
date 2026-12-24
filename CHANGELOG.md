@@ -1,5 +1,13 @@
 # Change log
 
+## 24 December 2026: output files when every job fails
+
+This version replaces a8b1604. It is not the `phase2-freeze` tag. I did not run any BO job or `clean_checkout_audit.py`, and no stored file in `results/`, `audit/`, `figures/` or `tables/` was changed.
+
+- `run_bo.py`: if every job failed, the run file had only the columns of a failed record, the per-fit file had no header, and the summary stopped with a `KeyError` for `regret`. Both files are now always written with all their columns (`RUN_COLUMNS`, `CURVE_COLUMNS`), so the per-fit file is header-only in this case, and the summary prints a message when there are no regret values. When only some runs fail, the files have the same columns and values as before.
+- `tests/test_run_bo.py`: one new test in which all 480 registered jobs fail (mocked), from the written files to the analysis (42 tests; 164 in total). The earlier tests are not changed.
+- `phase2_analysis.py`, `phase2_registry.py` and `robustbo/` are not changed.
+
 ## 22 December 2026: corrections to the version of 21 December
 
 This version replaces 884a60d. It is not the `phase2-freeze` tag. I did not run any BO job or `clean_checkout_audit.py`, and no stored file in `results/`, `audit/`, `figures/` or `tables/` was changed.

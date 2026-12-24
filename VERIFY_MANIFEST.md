@@ -5,7 +5,7 @@ The commands below check the code of this version on another machine. None of th
 ## Code
 
 - Repository: https://github.com/MedhajRP/DDP
-- Commit: `a8b1604bca6829b578a004817d7b1e6a838e2041`. A commit cannot contain its own hash, so the next commit wrote it here and added the test log `audit/tests_a8b1604/`; it changes nothing else. It is not the `phase2-freeze` tag.
+- Commit: `<commit>`. A commit cannot contain its own hash, so the next commit writes the full hash here and adds the test log `audit/tests_<commit>/`. It is not the `phase2-freeze` tag.
 
 ## My environment
 
@@ -16,7 +16,7 @@ The commands below check the code of this version on another machine. None of th
 | Packages | numpy 1.26.4, scipy 1.13.1, pandas 2.2.2, matplotlib 3.9.0, scikit-learn 1.9.0, pytest 9.1.1 (`requirements.txt`) |
 | Threads | `run_bo.py` sets OMP/OPENBLAS/MKL threads to 1; the tests do not depend on this |
 
-The full `pip freeze` of my run is saved with the test log (`audit/tests_a8b1604/environment.txt`).
+The full `pip freeze` of my run is saved with the test log (`audit/tests_<commit>/environment.txt`).
 
 ## Commands
 
@@ -25,7 +25,7 @@ Use Python 3.12 for `python` (for example `py -3.12` on Windows).
 ```bash
 git clone https://github.com/MedhajRP/DDP.git ddp-check
 cd ddp-check
-git checkout a8b1604bca6829b578a004817d7b1e6a838e2041
+git checkout <commit>
 python -m venv ../ddp-check-env # outside the clone, so that step 5 prints nothing; then activate it
 python -m pip install -r requirements.txt
 
@@ -52,7 +52,7 @@ In Windows PowerShell, run `$env:PYTHONDONTWRITEBYTECODE = "1"` before step 1 in
 
 ## What you should see
 
-1. `163 passed`: 22 in `tests/test_models.py`, 100 in `tests/test_phase2_analysis.py`, 41 in `tests/test_run_bo.py`.
+1. `164 passed`: 22 in `tests/test_models.py`, 100 in `tests/test_phase2_analysis.py`, 42 in `tests/test_run_bo.py`. The test in which all 480 jobs fail is `test_all_480_jobs_failing_is_written_and_analysed`.
 2. The dry run prints:
 
    ```text

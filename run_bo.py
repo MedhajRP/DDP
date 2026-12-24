@@ -48,6 +48,17 @@ RESULTS = os.path.join(HERE, "results")
 BO_NOISES = ("gaussian", "student_t", "sym05", "sym10", "sym20", "down10", "down20")
 MODEL_ORDER = ("laplace", "vi", "gp")
 CHECKPOINT_FORMAT = 2          # {"format": 2, "jobs": [...], "done": {job: (record, fit rows)}}
+# Columns of the two output files, in this order. They are always written in full, also when some or
+# all runs failed (a failed run leaves its result columns empty and has no per-fit rows).
+KEY_COLUMNS = ["problem", "noise", "model", "incumbent", "seed"]
+RUN_COLUMNS = KEY_COLUMNS + [
+    "status", "failure_reason", "n_init", "n_iter", "rmse", "nlpd_f", "cov_f", "width_f", "regret",
+    "regret_naive", "regret_oracle", "sigma", "n_outliers", "wall", "fit_time", "n_fallback",
+    "min_eig_B", "n_vi_not_converged", "n_vi_elbo_decrease", "n_vi_search_max_inner",
+    "reliability_flag"]
+CURVE_COLUMNS = KEY_COLUMNS + [
+    "iter", "regret", "regret_naive", "regret_oracle", "fallback", "vi_not_converged",
+    "vi_elbo_decrease", "vi_search_max_inner", "min_eig_B", "fit_flag"]
 
 
 class SelectionError(ValueError):
@@ -251,11 +262,14 @@ def main(argv=None):
     finals = [done[j][0] for j in jobs]
     curves = [c for j in jobs for c in done[j][1]]
     check_outputs(paths)
-    write_new_csv(pd.DataFrame(finals), paths["final"])
-    write_new_csv(pd.DataFrame(curves), paths["curves"])
-    df = pd.DataFrame(finals)
+    df = pd.DataFrame(finals, columns=RUN_COLUMNS)
+    write_new_csv(df, paths["final"])
+    write_new_csv(pd.DataFrame(curves, columns=CURVE_COLUMNS), paths["curves"])
     print("failed runs:", int(df.status.eq("failure").sum()))
-    print(df.groupby(["problem", "noise", "model", "incumbent"])["regret"].median().unstack().round(3))
+    if df["regret"].notna().any():
+        print(df.groupby(["problem", "noise", "model", "incumbent"])["regret"].median().unstack().round(3))
+    else:
+        print("no regret values (every run failed)")
     return jobs
 
 
